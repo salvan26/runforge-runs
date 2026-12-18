@@ -1,32 +1,117 @@
-# React + TypeScript + Vite
+# Runforge · Runs
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Страница **Runs** для Runforge: список запусков AI-агентов с поиском, фильтром по статусу, сортировкой и подробностями запуска в боковой панели. Данные приходят из локального mock-сервиса, который возвращает `Promise` с задержкой, как настоящий backend.
 
-Currently, two official plugins are available:
+**Демо:** _ссылка появится после деплоя на Vercel_
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Стек
 
-## React Compiler
+- React 19 + TypeScript, Vite
+- Tailwind CSS v4 и компоненты [shadcn/ui](https://ui.shadcn.com) (Radix): `Sheet`, `Button`, `Input`, `Badge`, `Skeleton`
+- Иконки `lucide-react`, шрифт Manrope
+- Vitest + React Testing Library
+- oxlint
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Запуск
 
-## Expanding the Oxlint configuration
+Нужен Node.js 20.19+ (проверено на Node 24) и npm.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Приложение откроется на http://localhost:5173.
+
+| Команда | Что делает |
+| --- | --- |
+| `npm run dev` | dev-сервер |
+| `npm run build` | проверка типов и production-сборка в `dist/` |
+| `npm run preview` | просмотр production-сборки |
+| `npm test` | все тесты один раз |
+| `npm run test:watch` | тесты в watch-режиме |
+| `npm run lint` | линтер |
+
+## Что умеет страница
+
+- **Список запусков**: название, id, репозиторий, ветка, статус, дата создания и длительность. Если длительности нет, выводится «—». На широких экранах список выглядит как таблица, уже 1024 px превращается в карточки и остаётся удобным с 360 px.
+- **Статусы**: Queued, Running, Succeeded, Failed. Каждый статус отличается не только цветом, но и иконкой и текстовой подписью.
+- **Фильтр по статусу**: All / Queued / Running / Succeeded / Failed. Активный фильтр залит тёмно-синим, у кнопок есть счётчики и `aria-pressed`.
+- **Поиск** по названию запуска или репозиторию, без учёта регистра. Работает вместе с фильтром, а счётчики фильтра пересчитываются под текущий запрос.
+- **Детали запуска** открываются по клику на строку в боковой панели (drawer): данные запуска, логи и результат. Если результата нет, показан понятный текст в зависимости от статуса. Вернуться к списку можно кнопкой «Back to runs», крестиком, клавишей Esc или кликом по фону.
+- **Состояния**: skeleton во время загрузки, ошибка с кнопкой «Retry», пустой результат с кнопкой «Reset filters».
+
+### Бонусы
+
+- **Сортировка** по дате (новые и старые первыми) и по длительности. Запуски без длительности всегда идут в конце.
+- **Фильтры в URL**: состояние сохраняется в адресе, ссылкой можно поделиться, и оно переживает перезагрузку. Пример: `/?status=failed&q=payments&sort=duration-desc&run=run_1045`.
+- **Клавиатура**: `/` ставит фокус в поиск, `Esc` в поиске очищает запрос, строки списка — обычные кнопки (Tab / Enter), `Esc` закрывает детали, после закрытия фокус возвращается на строку.
+
+### Как посмотреть состояние ошибки
+
+Открой http://localhost:5173/?fail=1: первый запрос завершится ошибкой, а после нажатия «Retry» данные загрузятся.
+
+## Тесты
+
+```bash
+npm test
+```
+
+- `src/pages/RunsPage.test.tsx` — интеграционные тесты страницы:
+  - загрузка и вывод списка;
+  - фильтрация по статусу, включая `aria-pressed` и параметр в URL;
+  - поиск по названию и репозиторию вместе с фильтром, пустой результат и сброс фильтров;
+  - открытие деталей (логи, результат, длительность) и возврат к списку;
+  - детали запуска без длительности и результата;
+  - ошибка и повторная загрузка.
+- `src/lib/runs.test.ts` — фильтрация, сортировка и подсчёт по статусам.
+- `src/lib/format.test.ts` — форматирование длительности и дат.
+
+## Структура проекта
+
+```
+src/
+├── api/runsApi.ts              mock-сервис: fetchRuns() → Promise<Run[]> с задержкой
+├── mocks/runs.ts               8 запусков, в наборе есть все четыре статуса
+├── types/run.ts                модель данных Run / RunStatus
+├── hooks/
+│   ├── useRuns.ts              загрузка: loading / success / error + retry
+│   └── useRunsUrlState.ts      фильтр, поиск, сортировка и открытый запуск ↔ URL
+├── lib/
+│   ├── runs.ts                 filterRuns, sortRuns, countRunsByStatus, подписи
+│   ├── format.ts               formatDateTime, formatDuration
+│   └── utils.ts                cn() для классов
+├── components/
+│   ├── layout/AppLayout.tsx    боковое меню Workspace и контентная область
+│   ├── runs/
+│   │   ├── RunsToolbar.tsx     поиск + сортировка + фильтр
+│   │   ├── SearchInput.tsx
+│   │   ├── SortSelect.tsx
+│   │   ├── StatusFilter.tsx
+│   │   ├── RunsList.tsx        таблица / карточки
+│   │   ├── RunListItem.tsx     одна строка списка
+│   │   ├── StatusBadge.tsx     статус: иконка + текст
+│   │   ├── RunDetailsSheet.tsx боковая панель с деталями
+│   │   └── RunsStates.tsx      skeleton, ошибка, пустой результат
+│   └── ui/                     компоненты shadcn/ui (сгенерированы CLI)
+├── pages/RunsPage.tsx          собирает страницу из компонентов
+└── App.tsx, main.tsx, index.css (тема Runforge)
+```
+
+## Решения и допущения
+
+- Mock-сервис отвечает через 900 мс, чтобы было видно skeleton. В тестах задержка равна 0.
+- Даты хранятся в ISO (UTC) и выводятся в часовом поясе пользователя через `Intl.DateTimeFormat`. Некорректная дата выводится как «—».
+- Пункты меню, кроме Runs, оставлены неактивными: по заданию реализуется только страница Runs.
+- Компоненты из `src/components/ui` добавлены через shadcn CLI. Под тему Runforge (молочный фон, тёмно-синие элементы) настроены CSS-переменные в `src/index.css`.
+
+## Ручная проверка
+
+Перед сдачей в браузере (Chrome, ширина 1280 px и 360 px) проверено:
+
+1. Сначала виден skeleton, затем список из 8 запусков.
+2. Фильтр Failed оставляет 2 запуска, активная кнопка выделена, в URL появляется `status=failed`.
+3. Поиск `payments` даёт 2 запуска. Вместе с Succeeded остаётся 1. При запросе без совпадений показывается «No runs found» и кнопка «Reset filters», которая возвращает весь список.
+4. Клик по строке открывает детали с логами и результатом. Закрытие работает через Esc, крестик и «Back to runs», фокус возвращается на строку.
+5. `/?fail=1` показывает ошибку, «Retry» загружает данные.
+6. В консоли нет ошибок и предупреждений.
