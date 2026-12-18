@@ -9,11 +9,11 @@ export const mockRuns: Run[] = [
     status: 'running',
     createdAt: '2026-12-18T09:42:10Z',
     logs: [
-      '[09:42:10] Devbox provisioned: node 24, 4 vCPU',
-      '[09:42:31] Cloned web-platform@feat/auth-session-refresh',
-      '[09:43:02] Agent: reading src/auth/session.ts',
-      '[09:44:15] Agent: replacing token refresh with a single in-flight promise',
-      '[09:45:40] Running npm test -- auth',
+      'Devbox provisioned: node 24, 4 vCPU',
+      'Cloned web-platform@feat/auth-session-refresh',
+      'Agent: reading src/auth/session.ts',
+      'Agent: replacing token refresh with a single in-flight promise',
+      'Running npm test -- auth',
     ],
   },
   {
@@ -25,11 +25,11 @@ export const mockRuns: Run[] = [
     createdAt: '2026-12-18T08:15:00Z',
     durationSeconds: 412,
     logs: [
-      '[08:15:00] Devbox provisioned: node 22, 2 vCPU',
-      '[08:15:22] Cloned payments@fix/checkout-flaky-tests',
-      '[08:17:03] Agent: found shared fake timer between checkout specs',
-      '[08:19:48] Agent: isolated timers per test file',
-      '[08:21:52] 148 tests passed',
+      'Devbox provisioned: node 22, 2 vCPU',
+      'Cloned payments@fix/checkout-flaky-tests',
+      'Agent: found shared fake timer between checkout specs',
+      'Agent: isolated timers per test file',
+      '148 tests passed',
     ],
     result:
       'Fixed 3 flaky checkout tests by resetting fake timers in afterEach. Pull request draft is ready with a 2-file diff.',
@@ -41,7 +41,7 @@ export const mockRuns: Run[] = [
     branch: 'chore/deps-december',
     status: 'queued',
     createdAt: '2026-12-18T10:05:33Z',
-    logs: ['[10:05:33] Run queued, waiting for a free devbox'],
+    logs: ['Run queued, waiting for a free devbox'],
   },
   {
     id: 'run_1045',
@@ -52,11 +52,11 @@ export const mockRuns: Run[] = [
     createdAt: '2026-12-17T16:20:45Z',
     durationSeconds: 1385,
     logs: [
-      '[16:20:45] Devbox provisioned: node 22, 4 vCPU',
-      '[16:21:10] Cloned payments@feat/webhooks-v2',
-      '[16:30:02] Agent: generated migration 0042_webhook_events.sql',
-      '[16:41:55] Running database migrations',
-      '[16:43:50] ERROR: column "event_type" already exists',
+      'Devbox provisioned: node 22, 4 vCPU',
+      'Cloned payments@feat/webhooks-v2',
+      'Agent: generated migration 0042_webhook_events.sql',
+      'Running database migrations',
+      'ERROR: column "event_type" already exists',
     ],
     result:
       'Migration failed: column "event_type" already exists in webhook_events. No changes were pushed.',
@@ -70,9 +70,9 @@ export const mockRuns: Run[] = [
     createdAt: '2026-12-17T11:02:18Z',
     durationSeconds: 58,
     logs: [
-      '[11:02:18] Devbox provisioned: node 24, 2 vCPU',
-      '[11:02:30] Agent: added 24 color tokens for dark theme',
-      '[11:03:16] Visual snapshots updated',
+      'Devbox provisioned: node 24, 2 vCPU',
+      'Agent: added 24 color tokens for dark theme',
+      'Visual snapshots updated',
     ],
   },
   {
@@ -83,9 +83,9 @@ export const mockRuns: Run[] = [
     status: 'running',
     createdAt: '2026-12-18T07:58:02Z',
     logs: [
-      '[07:58:02] Devbox provisioned: python 3.13, 8 vCPU',
-      '[07:58:40] Agent: profiling build_index()',
-      '[08:05:11] Agent: batching writes by 500 documents',
+      'Devbox provisioned: python 3.13, 8 vCPU',
+      'Agent: profiling build_index()',
+      'Agent: batching writes by 500 documents',
     ],
   },
   {
@@ -95,7 +95,7 @@ export const mockRuns: Run[] = [
     branch: 'docs/onboarding',
     status: 'queued',
     createdAt: '2026-12-18T10:07:01Z',
-    logs: ['[10:07:01] Run queued, waiting for a free devbox'],
+    logs: ['Run queued, waiting for a free devbox'],
   },
   {
     id: 'run_1041',
@@ -106,10 +106,10 @@ export const mockRuns: Run[] = [
     createdAt: '2026-12-16T14:33:27Z',
     durationSeconds: 3725,
     logs: [
-      '[14:33:27] Devbox provisioned: node 24, 4 vCPU',
-      '[14:35:02] Agent: bumped react and react-dom to 19',
-      '[15:20:44] Agent: replaced 31 defaultProps usages',
-      '[15:35:12] ERROR: type check failed in 4 files',
+      'Devbox provisioned: node 24, 4 vCPU',
+      'Agent: bumped react and react-dom to 19',
+      'Agent: replaced 31 defaultProps usages',
+      'ERROR: type check failed in 4 files',
     ],
   },
 ]
